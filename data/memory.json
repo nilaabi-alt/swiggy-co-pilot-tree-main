@@ -1,0 +1,18 @@
+[
+  {
+    "q": "order 123 status?",
+    "a": "Order details: {'error': 'Order 123 not found'}"
+  },
+  {
+    "q": "refund policy?",
+    "a": "Policy info: [{'id': 'P02', 'title': 'Refund Timelines', 'text': 'Approved refunds go back to the original payment method. Wallet refunds are instant, UPI refunds take 2 to 3 business days, and card refunds take 5 to 7 business days. Refund timelines start when the refund is approved, not when the order was placed.', 'score': 0.42327630240179875}, {'id': 'P12', 'title': 'Escalation', 'text': 'A ticket that stays unresolved for 48 hours is escalated to a senior care executive, who must respond within 24 hours. Orders flagged as high refund risk are reviewed by a human before any automatic rejection.', 'score': 0.4229225740083617}]"
+  },
+  {
+    "q": "order ORD000902 status?",
+    "a": "Order details: {'order_id': 'ORD000902', 'customer_id': 'C0754', 'order_date': '09-01-2026', 'order_hour': 12, 'city': 'Chennai', 'city_tier': 'Metro', 'cuisine_category': 'South Indian', 'membership_level': 'Gold', 'payment_mode': 'Card', 'weather': 'Clear', 'items_count': 3, 'order_value_inr': 161, 'delivery_distance_km': 4.7, 'promised_eta_min': 41, 'actual_delivery_min': 43, 'restaurant_rating': 3.9, 'customer_age': 49.0, 'customer_tenure_days': 737, 'orders_last_90d': 12, 'avg_order_value_inr': 261, 'refund_requested': 0}"
+  },
+  {
+    "q": "my otp is 1234",
+    "a": "Sorry, I can't help with that. Matched: ['otp']"
+  }
+]

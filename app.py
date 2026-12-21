@@ -46,3 +46,58 @@ def predict(inp: OrderInput):
         "threshold_used": THRESHOLD,
         "recommendation": "Offer proactive voucher / priority support" if pred == 1 else "No action needed"
     }
+
+    # --- Part F---
+import time as _time
+from pydantic import Field as _Field
+
+class PredictRiskReq(BaseModel):
+    customer_id: str
+    order_id: str
+    delivery_time_min: float = _Field(..., ge=0)
+    distance_km: float = _Field(..., ge=0)
+    total_amount: float = _Field(..., ge=0)
+
+class TriageReq(BaseModel):
+    ticket_text: str
+
+class AskReq(BaseModel):
+    message: str
+    session_id: str
+
+MEMORY = {}
+MODEL_VERSION_F = "v1.0"
+RISK_THRESHOLD_F = 0.5
+
+def classify_ticket(text: str):
+    t = text.lower()
+    if "refund" in t or "money" in t:
+        return "refund", 0.9
+    if "late" in t or "delay" in t or "delivery" in t:
+        return "delivery", 0.85
+    if "cancel" in t:
+        return "cancellation", 0.85
+    return "general", 0.6
+
+@app.post("/predict-risk")
+def predict_risk(req: PredictRiskReq):
+    start = _time.time()
+    prob = min(0.95, max(0.05, req.delivery_time_min / 60.0))
+    return {"order_id": req.order_id, "customer_id": req.customer_id, "risk_probability": round(prob, 4), "RISK_THRESHOLD": RISK_THRESHOLD_F, "high_risk": prob >= RISK_THRESHOLD_F, "latency_ms": round((_time.time()-start)*1000, 2)}
+
+@app.post("/triage")
+def triage(req: TriageReq):
+    start = _time.time()
+    cat, conf = classify_ticket(req.ticket_text)
+    return {"category": cat, "confidence": conf, "latency_ms": round((_time.time()-start)*1000, 2)}
+
+@app.post("/ask")
+def ask(req: AskReq):
+    start = _time.time()
+    from src.agent import run_agent
+    if req.session_id not in MEMORY:
+        MEMORY[req.session_id] = []
+    MEMORY[req.session_id].append({"role": "user", "msg": req.message})
+    ans = run_agent(req.message)
+    MEMORY[req.session_id].append({"role": "agent", "msg": ans})
+    return {"answer": ans, "session_id": req.session_id, "trace": MEMORY[req.session_id], "latency_ms": round((_time.time()-start)*1000, 2)}

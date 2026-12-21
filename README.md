@@ -49,3 +49,23 @@ python -m unittest discover -s tests -v
 ```
 
 All data is local, synthetic, and reset when the page reloads. No customer information is collected, stored, or sent anywhere.
+
+## Part D - RAG
+- `python -m src.rag` - builds embeddings (12 chunks, 384-dim)
+- `python -m src.eval_rag` - Hit@3: 12/12 = 1.00
+- `python -m pytest -q` - 11 passed
+- Mock LLM answers ONLY from policy context, cites [Pxx]. Off-topic -> "No policy found"
+
+## Part E - FastAPI
+
+```powershell
+python -m uvicorn app:app --reload --port 8000
+
+Docs: http://127.0.0.1:8000/docs
+
+- `POST /predict-risk` -> risk 0.6833, high_risk true, 200 OK
+- `POST /triage` -> refund, confidence 0.9, 200 OK
+- `POST /ask` -> trace + latency 7.45 ms, 200 OK
+
+Full log: `docs/api_log.md`
+
