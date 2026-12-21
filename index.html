@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#fff7f2">
+    <meta name="description" content="An explainable, human-in-the-loop customer care copilot prototype.">
+    <title>Care Studio — Swiggy Care Copilot</title>
+    <link rel="stylesheet" href="./styles.css">
+    <script src="./app.js" defer></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Main navigation">
+        <a class="brand" href="#overview" aria-label="Care Studio home">
+          <span class="brand-mark" aria-hidden="true">s</span>
+          <span class="brand-copy"><strong>care studio</strong><small>swiggy care copilot</small></span>
+        </a>
+        <div class="workspace-label">WORKSPACE</div>
+        <nav class="primary-nav">
+          <button class="nav-link active" data-view="overview"><span class="nav-icon" aria-hidden="true">◫</span>Overview</button>
+          <button class="nav-link" data-view="inbox"><span class="nav-icon" aria-hidden="true">▤</span>Ticket inbox<span class="nav-count" id="open-count">0</span></button>
+          <button class="nav-link" data-view="risk"><span class="nav-icon" aria-hidden="true">◉</span>Refund risk</button>
+          <button class="nav-link" data-view="policy"><span class="nav-icon" aria-hidden="true">✳</span>Policy assistant</button>
+        </nav>
+        <div class="sidebar-bottom">
+          <div class="sandbox-note"><span class="sandbox-dot"></span><span><strong>Sandbox mode</strong><small>Sample data only</small></span></div>
+          <div class="agent-profile"><span class="avatar avatar-agent">AK</span><span><strong>Arjun Kumar</strong><small>Care specialist</small></span><span class="profile-more">···</span></div>
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <div class="breadcrumbs"><span>Care operations</span><span class="crumb-slash">/</span><strong id="breadcrumb-current">Overview</strong></div>
+          <div class="topbar-actions">
+            <label class="global-search"><span aria-hidden="true">⌕</span><input id="global-search" type="search" placeholder="Search tickets..." aria-label="Search tickets"><kbd>⌘ K</kbd></label>
+            <button class="icon-button notification-button" aria-label="Notifications">♧<span class="notification-dot"></span></button>
+            <span class="avatar avatar-agent top-avatar" aria-label="Arjun Kumar">AK</span>
+          </div>
+        </header>
+
+        <section class="view-panel active" id="view-overview" aria-labelledby="page-title">
+          <div class="page-heading overview-heading">
+            <div><p class="eyebrow">MONDAY, 21 DECEMBER 2026 <span class="live-pill"><i></i> LIVE WORKSPACE</span></p><h1 id="page-title">Good afternoon, Arjun <span class="wave">✳</span></h1><p class="page-subtitle">Here’s your care team's pulse. Every decision stays in your hands.</p></div>
+            <button class="button button-dark" data-open-inbox><span>＋</span> Review tickets <span class="button-arrow">↗</span></button>
+          </div>
+          <div class="metric-grid" aria-label="Team metrics">
+            <article class="metric-card"><div class="metric-top"><span>Open tickets</span><span class="metric-icon icon-violet">▤</span></div><div class="metric-value" id="metric-open">—</div><div class="metric-foot"><span class="trend-neutral">●</span> Across all queues</div></article>
+            <article class="metric-card"><div class="metric-top"><span>High refund risk</span><span class="metric-icon icon-coral">◉</span></div><div class="metric-value" id="metric-risk">—</div><div class="metric-foot"><span class="trend-warm">Needs a closer look</span></div></article>
+            <article class="metric-card"><div class="metric-top"><span>Median first reply</span><span class="metric-icon icon-blue">◷</span></div><div class="metric-value">4.2<span class="metric-unit"> min</span></div><div class="metric-foot"><span class="trend-good">↓ 12%</span> vs. last week</div></article>
+            <article class="metric-card"><div class="metric-top"><span>Resolved today</span><span class="metric-icon icon-green">✓</span></div><div class="metric-value" id="metric-resolved">—</div><div class="metric-foot"><span class="trend-good">On track</span> for today's goal</div></article>
+          </div>
+
+          <div class="section-title-row"><div><p class="eyebrow">YOUR QUEUE</p><h2>Needs your attention <span class="heading-count" id="attention-count">0</span></h2></div><button class="text-button" data-open-inbox>View all tickets <span>→</span></button></div>
+          <section class="ticket-card overview-ticket-card" aria-label="Tickets needing attention">
+            <div class="table-wrap"><table class="ticket-table"><thead><tr><th>Customer / ticket</th><th>Issue</th><th>Order value</th><th>Risk</th><th>Priority</th><th>Updated</th><th></th></tr></thead><tbody id="overview-ticket-rows"></tbody></table></div>
+          </section>
+          <div class="bottom-grid">
+            <section class="insight-card"><div class="card-heading"><div><p class="eyebrow">SMART TRIAGE</p><h3>Queue snapshot</h3></div><span class="mini-icon">✳</span></div><div class="queue-bars" id="queue-bars"></div><div class="insight-footer"><span>Categories are suggested from ticket text.</span><button class="text-button" data-open-inbox>Explore inbox →</button></div></section>
+            <section class="insight-card policy-promo"><div class="policy-promo-icon">✳</div><p class="eyebrow">POLICY, WITH PROOF</p><h3>Answers that show their work.</h3><p>Get a grounded reply draft and the policy source it came from. No confident guessing.</p><button class="button button-outline" data-open-policy>Ask the policy assistant <span>→</span></button><span class="promo-doodle" aria-hidden="true">✳</span></section>
+          </div>
+          <footer class="disclaimer"><span class="disclaimer-mark">i</span><span>Prototype only. Sample data and illustrative policies — not connected to Swiggy systems. Risk scores are explainable heuristics, not validated predictions. Always review decisions yourself.</span></footer>
+        </section>
+
+        <section class="view-panel" id="view-inbox" aria-labelledby="inbox-title">
+          <div class="page-heading compact-heading"><div><p class="eyebrow">CARE OPERATIONS / INBOX</p><h1 id="inbox-title">Ticket inbox</h1><p class="page-subtitle">A little context goes a long way. Every triage is a suggestion.</p></div><div class="queue-health"><span class="queue-health-dot"></span><span><strong>All queues healthy</strong><small>Sample workspace</small></span></div></div>
+          <div class="inbox-controls"><div class="filter-group" role="group" aria-label="Filter tickets"><button class="filter-chip selected" data-filter="all">All tickets <span id="filter-all-count">0</span></button><button class="filter-chip" data-filter="open">Open</button><button class="filter-chip" data-filter="high">High risk</button><button class="filter-chip" data-filter="urgent">Urgent</button><button class="filter-chip" data-filter="resolved">Resolved</button></div><label class="inbox-search"><span aria-hidden="true">⌕</span><input id="inbox-search" type="search" placeholder="Search customer or ticket" aria-label="Search inbox"></label></div>
+          <section class="ticket-card inbox-card" aria-label="Ticket inbox"><div class="table-wrap"><table class="ticket-table"><thead><tr><th>Customer / ticket</th><th>Issue</th><th>Order value</th><th>Refund risk</th><th>Priority</th><th>Assignee</th><th>Status</th></tr></thead><tbody id="inbox-ticket-rows"></tbody></table></div><div id="empty-state" class="empty-state" hidden><span>⌕</span><strong>No tickets match this view</strong><p>Try a different search or filter.</p></div><div class="table-footer"><span id="ticket-total">Showing 0 tickets</span><span>Updated just now · Sample workspace</span></div></section>
+          <footer class="disclaimer"><span class="disclaimer-mark">i</span><span>Issue type, priority, and risk are suggestions to support agents. Check the order and policy before taking action.</span></footer>
+        </section>
+
+        <section class="view-panel" id="view-risk" aria-labelledby="risk-title">
+          <div class="page-heading compact-heading"><div><p class="eyebrow">CARE OPERATIONS / DECISION SUPPORT</p><h1 id="risk-title">Refund risk review</h1><p class="page-subtitle">A transparent signal to prioritize a second look — never a reason to deny a customer.</p></div></div>
+          <div class="risk-intro"><div class="risk-intro-icon">◉</div><div><strong>Explainable by design</strong><p>Each score comes with its inputs. This demo uses a simple, unvalidated heuristic on fictional cases.</p></div></div>
+          <div class="risk-review-grid" id="risk-review-grid"></div>
+          <footer class="disclaimer"><span class="disclaimer-mark">i</span><span>A higher score means a human should review the claim carefully. It does not indicate fraud and must not be used to automatically approve or reject a refund.</span></footer>
+        </section>
+
+        <section class="view-panel" id="view-policy" aria-labelledby="policy-title">
+          <div class="page-heading compact-heading"><div><p class="eyebrow">CARE OPERATIONS / KNOWLEDGE DESK</p><h1 id="policy-title">Policy assistant <span class="sparkle">✳</span></h1><p class="page-subtitle">Ask a question. Get a source-backed answer you can verify before replying.</p></div></div>
+          <div class="policy-layout">
+            <section class="policy-chat-card" aria-label="Policy question and answer">
+              <div class="chat-top"><div class="assistant-orb">✳</div><div><strong>Care knowledge desk</strong><small><span class="status-online"></span> Answers are grounded in the local demo library</small></div><button class="clear-chat" id="clear-chat">Clear</button></div>
+              <div class="chat-thread" id="chat-thread" aria-live="polite">
+                <div class="chat-message assistant-message"><div class="message-avatar">✳</div><div class="message-content"><div class="message-meta">CARE ASSISTANT <span>·</span> JUST NOW</div><p>Hey Arjun! I can help you find an answer in the sample care policies. Ask about late deliveries, missing items, refunds, or cancellations — I’ll show the source so you can check it.</p><div class="suggestion-row"><button class="suggestion-chip" data-question="What should I do about a missing item?">Missing item</button><button class="suggestion-chip" data-question="When can a late delivery be reviewed?">Late delivery</button><button class="suggestion-chip" data-question="How are refunds issued?">Refund timing</button></div></div></div>
+              </div>
+              <form class="chat-composer" id="policy-form"><label class="sr-only" for="policy-question">Ask a policy question</label><textarea id="policy-question" rows="1" placeholder="Ask a policy question..." required></textarea><button class="send-button" type="submit" aria-label="Send question">↑</button><div class="composer-hint">Answers use the local sample policy library. Verify before sending.</div></form>
+            </section>
+            <aside class="policy-sources-card"><div class="sources-header"><div><p class="eyebrow">REFERENCE LIBRARY</p><h3>Available sources</h3></div><span class="source-count">04 DOCS</span></div><p class="source-intro">The assistant can only answer from these illustrative prototype documents.</p><div id="policy-source-list"></div><div class="source-caution"><span>i</span><p>These are fictional example policies, not official Swiggy policy. Confirm current guidance before responding to a real customer.</p></div></aside>
+          </div>
+          <footer class="disclaimer"><span class="disclaimer-mark">i</span><span>Answers are retrieved from a bundled sample library, not live policy systems. An unmatched question receives a clear handoff recommendation.</span></footer>
+        </section>
+
+        <div class="ticket-drawer-backdrop" id="drawer-backdrop" hidden></div>
+        <aside class="ticket-drawer" id="ticket-drawer" aria-label="Ticket details" aria-hidden="true" inert>
+          <div class="drawer-header"><div><p class="eyebrow" id="drawer-ticket-id">TICKET</p><h2 id="drawer-customer"></h2></div><button class="icon-button close-drawer" id="close-drawer" aria-label="Close ticket details">×</button></div>
+          <div class="drawer-scroll">
+            <div class="drawer-tags" id="drawer-tags"></div>
+            <section class="drawer-section"><div class="drawer-section-heading"><h3>Customer message</h3><span id="drawer-time"></span></div><div class="customer-message" id="drawer-message"></div><div class="order-summary" id="drawer-order"></div></section>
+            <section class="drawer-section"><div class="drawer-section-heading"><h3>Copilot assessment</h3><span class="suggested-label">SUGGESTED</span></div><div class="assessment-card" id="drawer-assessment"></div><div class="risk-explanation" id="drawer-risk"></div></section>
+            <section class="drawer-section"><div class="drawer-section-heading"><h3>Reply draft</h3><button class="text-button" id="refresh-reply">Regenerate ↻</button></div><textarea class="reply-draft" id="reply-draft" rows="5" aria-label="Editable customer reply draft"></textarea><div class="reply-actions"><button class="button button-outline" id="copy-reply">Copy reply</button><button class="button button-primary" id="resolve-ticket">Mark resolved <span>✓</span></button></div></section>
+            <section class="drawer-section"><div class="drawer-section-heading"><h3>Need a policy source?</h3></div><button class="button button-policy" id="drawer-policy-link">✳ Ask the policy assistant <span>→</span></button></section>
+          </div>
+        </aside>
+        <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
+      </main>
+    </div>
+  </body>
+</html>
