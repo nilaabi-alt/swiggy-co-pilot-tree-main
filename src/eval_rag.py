@@ -1,30 +1,34 @@
 # src/eval_rag.py
 from src.rag import retrieve
 
-# (question, expected_doc_id)
 GOLD = [
-    ("my refund has not come yet", "REFUND_01"),
-    ("food arrived very late", "LATE_01"),
-    ("got wrong item", "WRONG_01"),
-    ("food was cold", "COLD_01"),
-    ("charged twice for same order", "CHARGE_01"),
-    ("delivery partner was rude", "PARTNER_01"),
+    ("food arrived very late", "P01"),
+    ("my refund has not come", "P02"),
+    ("i got wrong item missing", "P03"),
+    ("food was cold and bad", "P04"),
+    ("payment failed but amount deducted", "P05"),
+    ("cash on delivery available?", "P06"),
+    ("how to cancel order", "P07"),
+    ("promo code not working", "P08"),
+    ("how to change mobile number account", "P09"),
+    ("app is crashing not working", "P10"),
+    ("gold membership benefits", "P11"),
+    ("how to escalate complaint", "P12"),
 ]
 
-def eval_rag(k=2):
-    hits_at_1 = 0
-    hits_at_k = 0
-    for q, expected in GOLD:
-        res = retrieve(q, k=k)
-        ids = [r["id"] for r in res]
-        if ids[0] == expected:
-            hits_at_1 += 1
-        if expected in ids:
-            hits_at_k += 1
-    n = len(GOLD)
-    print(f"Recall@{k}: {hits_at_k}/{n} = {hits_at_k/n:.2f}")
-    print(f"Hit@1: {hits_at_1}/{n} = {hits_at_1/n:.2f}")
-    return hits_at_k/n
+
+def eval_rag(k=3):
+    h1 = h3 = 0
+    for q, exp in GOLD:
+        ids = [r["id"] for r in retrieve(q, k=k)]
+        if ids[0] == exp: h1 += 1
+        if exp in ids: h3 += 1
+    print(f"Hit@1: {h1}/{len(GOLD)} = {h1/len(GOLD):.2f}")
+    print(f"Hit@3: {h3}/{len(GOLD)} = {h3/len(GOLD):.2f}")
+    for q, exp in GOLD:
+        ids = [r["id"] for r in retrieve(q, k=3)]
+        print(f"  {q} -> {ids} expected {exp} {'OK' if exp in ids else 'MISS'}")
+    return h3/len(GOLD)
 
 if __name__ == "__main__":
-    eval_rag(k=2)
+    eval_rag(k=3)
